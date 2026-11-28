@@ -1,0 +1,15 @@
+/* Selector reference: scoped so it complements the site's base theme. */
+.selector-reference { color: #1f2933; line-height: 1.55; }
+.reference-intro { max-width: 65ch; margin: 0 0 1.5rem; font-size: 1.05rem; }
+.reference-table-wrap { overflow-x: auto; border: 1px solid #b9cbd5; border-radius: .7rem; background: rgba(255,255,255,.8); box-shadow: 0 .25rem .8rem rgba(27,53,71,.12); }
+.selector-reference .w3-table-all { width: 100%; min-width: 42rem; border-collapse: collapse; }
+.selector-reference th, .selector-reference td { padding: .75rem .9rem; border-bottom: 1px solid #d7e0e5; text-align: left; vertical-align: top; }
+.selector-reference th { position: sticky; top: 0; background: #12344d; color: #fff; font-size: .9rem; letter-spacing: .02em; }
+.selector-reference tr:nth-child(even) { background: #eff6f8; }
+.selector-reference tr:hover { background: #dceef1; }
+.selector-reference tr:last-child td { border-bottom: 0; }
+.selector-reference td:nth-child(1) { width: 20%; font-weight: 700; }
+.selector-reference td:nth-child(2) { width: 23%; color: #0b3c5d; font-family: "Andale Mono", "Courier New", monospace; font-size: .9rem; }
+.selector-reference a { color: #075985; }
+.selector-reference a:hover { color: #b91c1c; }
+@media (max-width: 680px) { .reference-table-wrap { border-radius: .45rem; } .selector-reference th, .selector-reference td { padding: .65rem .75rem; } }

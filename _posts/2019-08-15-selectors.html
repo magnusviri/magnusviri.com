@@ -1,0 +1,592 @@
+---
+layout: default
+title: CSS Selectors
+date: 2019-08-15
+categories: CSS
+disqus_id: selectors.html
+stylesheet: /assets/css-selector-examples.css
+---
+
+<style>
+#comma div, #comma p, #not div :not(p), #space div p, #greater div > p,
+#tilda div ~ p, #plus div + p, #only_of_type p:only-of-type,
+#only_child p:only-child, #first_child p:first-child,
+#first_of_type p:first-of-type, #last_child p:last-child,
+#last_of_type p:last-of-type, #nth_child2 p:nth-child(2),
+#nth_last_child2 p:nth-last-child(2), #nth_last_of_type2 p:nth-last-of-type(2),
+#nth_of_type2 p:nth-of-type(2) { background-color: black; }
+
+</style>
+
+<div class="selector-intro"><p>If you want to understand CSS you have to understand how selectors work. It literally determines what is selected. For a concise lookup, see the <a href="{{ '/selectors-ref.html' | relative_url }}">CSS Selector Reference</a>.</p></div>
+
+<h2>Relationship Terminology</h2>
+
+<section class="family-terms" aria-label="DOM family terminology">
+  <article class="family-term"><h2>Ancestor &amp; descendant</h2><pre>&lt;div&gt;
+  &lt;p&gt;&lt;span&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;/div&gt;</pre><p><code>div</code> is an ancestor of <code>p</code> and <code>span</code>; those elements are its descendants.</p></article>
+  <article class="family-term"><h2>Parent &amp; child</h2><pre>&lt;p&gt;
+  &lt;span&gt;&lt;/span&gt;
+&lt;/p&gt;</pre><p><code>p</code> is the parent of <code>span</code>, and <code>span</code> is its child.</p></article>
+  <article class="family-term"><h2>Siblings</h2><pre>&lt;p&gt;&lt;/p&gt;
+&lt;span&gt;&lt;/span&gt;</pre><p><code>p</code> and <code>span</code> share a parent, so they are siblings. <code>p</code> is the earlier sibling.</p></article>
+</section>
+
+<h2>Examples</h2>
+
+<div class="selector-intro"><p>Each card below uses the same HTML tree. Only the CSS selector changes in the &lt;style&gt; block. The matching elements are highlighted in black.</p></div>
+
+<table class="selector-lab">
+	<tr>
+		<td>
+Comma: all div's and p's.
+<pre>
+&lt;style&gt;
+div, p { background-color:black; }
+&lt;/style&gt;
+<span id="comma">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+Space: p's that are decedents of div's.
+<pre>
+&lt;style&gt;
+div p { background-color:black; }
+&lt;/style&gt;
+<span id="space">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+Greater than: p's that are children of div's.
+<pre>
+&lt;style&gt;
+div > p { background-color:black; }
+&lt;/style&gt;
+<span id="greater">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+Not: descendents of div's that aren't p's
+<pre>
+&lt;style&gt;
+div :not(p) { background-color:black; }
+&lt;/style&gt;
+<span id="not">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+	</tr>
+	<tr>
+		<td>
+Tilda: p's that are younger siblings of div's.
+<pre>
+&lt;style&gt;
+div ~ p { background-color:black; }
+&lt;/style&gt;
+<span id="tilda">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+Plus: p's with a div for the next oldest sibling.
+<pre>
+&lt;style&gt;
+div + p { background-color:black; }
+&lt;/style&gt;
+<span id="plus">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+Only of type: p's that have no other p siblings.
+<pre>
+&lt;style&gt;
+p:only-of-type { background-color:black; }
+&lt;/style&gt;
+<span id="only_of_type">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+Only child: p's that are only children.
+<pre>
+&lt;style&gt;
+p:only-child { background-color:black; }
+&lt;/style&gt;
+<span id="only_child">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+	</tr>
+
+
+	<tr>
+		<td>
+First child: p's that are the oldest child.
+<pre>
+&lt;style&gt;
+p:first-child { background-color:black; }
+&lt;/style&gt;
+
+Same as
+
+&lt;style&gt;
+p:nth-child(1) { background-color:black; }
+&lt;/style&gt;
+
+<span id="first_child">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+First of type: the oldest p in every family.
+<pre>
+&lt;style&gt;
+p:first-of-type { background-color:black; }
+&lt;/style&gt;
+
+Same as
+
+&lt;style&gt;
+p:nth-of-type(1) { background-color:black; }
+&lt;/style&gt;
+
+<span id="first_of_type">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+Last child: p's that are the youngest child.
+<pre>
+&lt;style&gt;
+p:last-child { background-color:black; }
+&lt;/style&gt;
+
+Same as
+
+&lt;style&gt;
+p:nth-last-child(1) { background-color:black; }
+&lt;/style&gt;
+
+<span id="last_child">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+Last of type: the youngest p in every family.
+<pre>
+&lt;style&gt;
+p:last-of-type { background-color:black; }
+&lt;/style&gt;
+
+Same as
+
+&lt;style&gt;
+p:nth-last-of-type(1) { background-color:black; }
+&lt;/style&gt;
+
+<span id="last_of_type">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+	</tr>
+	<tr>
+		<td>
+nth-child(2): p's that are the 2nd oldest child.
+<pre>
+&lt;style&gt;
+p:nth-child(2) { background-color:black; }
+&lt;/style&gt;
+<span id="nth_child2">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+nth_of_type(2): the 2nd oldest p in every family.
+<pre>
+&lt;style&gt;
+p:nth-of-type(2) { background-color:black; }
+&lt;/style&gt;
+<span id="nth_of_type2">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+nth_last_child(2): p's that are the 2nd youngest child.
+<pre>
+&lt;style&gt;
+p:nth-last-child(2) { background-color:black; }
+&lt;/style&gt;
+<span id="nth_last_child2">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+		<td>
+nth_last_of_type(2): the 2nd youngest p in every family.
+<pre>
+&lt;style&gt;
+p:nth-last-of-type(2) { background-color:black; }
+&lt;/style&gt;
+<span id="nth_last_of_type2">
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p><span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+&lt;/div&gt;</div>
+<span>&lt;span&gt;
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/div&gt;</div>
+&lt;/span&gt;</span>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+<div>&lt;div&gt;
+    <p>&lt;p&gt;&lt;/p&gt;</p>
+    <p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>
+    <div>&lt;div&gt;<span>&lt;span&gt;&lt;/span&gt;</span><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <div>&lt;div&gt;<p>&lt;p&gt;&lt;/p&gt;</p>&lt;/div&gt;</div>
+    <span>&lt;span&gt;<p>&lt;p&gt;&lt;/p&gt;</p><p>&lt;p&gt;&lt;/p&gt;</p>&lt;/span&gt;</span>
+    <span>&lt;span&gt;<p>&lt;p&gt;<span>&lt;span&gt;&lt;/span&gt;</span>&lt;/p&gt;</p>&lt;/span&gt;</span>
+&lt;/div&gt;</div>
+<p>&lt;p&gt;&lt;/p&gt;</p>
+</span></pre>
+		</td>
+	</tr>
+</table>
+

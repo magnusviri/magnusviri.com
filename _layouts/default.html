@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="{{ "/assets/magnusviri.css" | prepend: site.baseurl }}" type="text/css" />
 <link rel="stylesheet" href="{{ "/assets/nav.css" | prepend: site.baseurl }}" type="text/css" />
 <link rel="stylesheet" href="{{ "/assets/font-awesome-5.15.4/all.min.css" | prepend: site.baseurl }}" />
+{%- if page.stylesheet %}
+<link rel="stylesheet" href="{{ page.stylesheet | relative_url }}" type="text/css" />
+{%- endif %}
 
 </head>
 
@@ -27,7 +30,7 @@
 
 <div class="horizontal_line"></div>
 
-<p>Published: {{ page.date | date: "%Y-%m-%d" }}{%- if page.editdate %}, last edited: {{ page.editdate | date: "%Y-%m-%d" }}{% endif %}, Copyright &copy; {{ "now" | date: "%Y" }} James Reynolds</p>
+<p>Originally written: {{ page.date | date: "%Y-%m-%d" }}{%- if page.editdate %}, last edited: {{ page.editdate | date: "%Y-%m-%d" }}{% endif %}, Copyright &copy; {{ "now" | date: "%Y" }} James Reynolds</p>
 
 </div>
 {%- unless page.nodisqus %}

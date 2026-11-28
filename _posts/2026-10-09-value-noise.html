@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Noise Lab — Layered Value Noise</title>
+    <style>
+      :root { --ink:#18241f; --muted:#6d746e; --paper:#f5f3ea; --card:#fffdf8; --line:#d8d8cd; --lime:#d6ff3f; --orange:#ff5c35; --blue:#1e86f7; --teal:#47d9bb; }
+      * { box-sizing:border-box } body { margin:0; color:var(--ink); background:var(--paper); font-family:system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .wrap { width:calc(100% - 40px); margin:auto; }
+      .wrap { min-height:100vh; display:grid; place-items:center; }
+      .playground { width:100%; background:var(--ink); padding:24px; box-shadow:0 16px 0 #d8d7cd; }
+      h1 { color:var(--paper); margin:0 0 20px 4px; font-size:clamp(25px,4vw,42px); letter-spacing:-.055em; }
+      .canvas-wrap { width:min(100%, 66.6667vh); margin-inline:auto; border-radius:12px; overflow:hidden; background:#1c2924; aspect-ratio:1; } canvas { display:block; width:100%; height:100%; image-rendering:auto; }
+      .controls { display:grid; grid-template-columns:1fr 1fr minmax(88px,.45fr) minmax(88px,.45fr) auto auto auto; gap:17px; padding:24px 5px 3px; align-items:end; } .control label { display:flex; justify-content:space-between; gap:8px; margin-bottom:8px; color:#f5f3ea; font:12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform:uppercase; } output { color:var(--lime); } .control-hint { display:block; margin-top:5px; color:#aeb9b1; font:9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing:.02em; } input[type=range] { width:100%; accent-color:var(--lime); } input[type=color] { display:block; width:100%; height:29px; padding:2px; border:1px solid #46514b; border-radius:5px; background:#1c2924; cursor:pointer; } .switch-control { align-self:end; } .switch { display:flex; align-items:center; gap:8px; height:35px; color:#f5f3ea; font:12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform:uppercase; cursor:pointer; white-space:nowrap; } .switch input { position:absolute; opacity:0; } .switch-track { width:34px; height:20px; padding:3px; border-radius:20px; background:#46514b; transition:background .15s; } .switch-track::after { content:''; display:block; width:14px; height:14px; border-radius:50%; background:var(--paper); transition:transform .15s; } .switch input:checked + .switch-track { background:var(--teal); } .switch input:checked + .switch-track::after { transform:translateX(14px); } .switch input:focus-visible + .switch-track { outline:2px solid var(--lime); outline-offset:2px; } button { height:35px; border:0; border-radius:7px; padding:0 15px; background:var(--orange); color:white; font:600 12px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; cursor:pointer; }
+      .breakdown { margin-top:24px; padding:22px 5px 2px; border-top:1px solid #46514b; } .breakdown-title { margin:0 0 15px; color:#bac5bd; font:11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing:.1em; text-transform:uppercase; }.layer-row { display:flex; align-items:center; gap:10px; padding-bottom:7px; }.layer-card { flex:0 0 calc(12.5% - 28px); min-width:0; }.layer-card canvas { display:block; width:100%; height:auto; aspect-ratio:1; border-radius:6px; background:#1c2924; }.layer-card span { display:block; margin-top:7px; color:#b8c2b9; font:10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing:.06em; text-transform:uppercase; overflow-wrap:anywhere; }.operator { width:12px; color:var(--lime); font:20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; flex:0 0 12px; text-align:center; }.combined canvas { outline:1px solid var(--lime); }
+      .info-button { background:var(--teal); color:var(--ink); } dialog { width:min(560px, calc(100% - 32px)); border:0; border-radius:12px; padding:25px; color:var(--ink); background:var(--card); box-shadow:0 22px 60px rgb(0 0 0 / .45); } dialog::backdrop { background:rgb(0 0 0 / .62); } dialog h2 { margin:0 0 12px; font-size:24px; letter-spacing:-.04em; } dialog p { line-height:1.55; } dialog button { float:right; margin-top:6px; background:var(--orange); }
+      @media(max-width:700px){.wrap{width:calc(100% - 28px)}.controls{grid-template-columns:1fr 1fr}.controls button{grid-column:span 2}.layer-row{gap:5px}.layer-card{flex-basis:calc(12.5% - 15.75px)}.operator{width:8px;font-size:14px;flex-basis:8px}.layer-card span{font-size:7px} }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="playground">
+        <h1>Layered Value Noise</h1>
+        <div class="canvas-wrap"><canvas id="noise"></canvas></div>
+        <div class="controls">
+          <div class="control"><label for="layers">Layers</label><input id="layers" type="range" min="1" max="7" value="4"></div>
+          <div class="control"><label for="layerBias">Layer Bias <output id="layerBiasValue" for="layerBias">Even</output></label><input id="layerBias" type="range" min="0" max="100" value="50" aria-describedby="layerBiasHint"><span id="layerBiasHint" class="control-hint">Lower layers ← → Higher layers</span></div>
+          <div class="control"><label for="lowColor">Low Color</label><input id="lowColor" type="color" value="#13272b"></div>
+          <div class="control"><label for="highColor">High Color</label><input id="highColor" type="color" value="#fff5b7"></div>
+          <div class="control switch-control"><label class="switch" for="gradient"><input id="gradient" type="checkbox"><span class="switch-track" aria-hidden="true"></span><span>Smoothing</span></label></div>
+          <button id="seed" type="button">New Seed</button>
+          <button id="info" class="info-button" type="button" aria-haspopup="dialog">What is this?</button>
+        </div>
+        <section class="breakdown" aria-label="Layer breakdown"><p class="breakdown-title">Each layer, added together</p><div id="layerViews" class="layer-row"></div></section>
+      </section>
+    </main>
+    <dialog id="noiseInfo" aria-labelledby="noiseInfoTitle">
+      <h2 id="noiseInfoTitle">Layered value noise</h2>
+      <p>This visual uses value noise: each grid point receives a pseudo-random number, and the numbers are either shown as cells or smoothly blended between neighbouring points. "Smoothing" enables that interpolation.</p>
+      <p>This page combines several value-noise layers at increasing resolutions, producing an fBm-like texture.</p>
+      <p>I originally made something like this years ago to simulate ocean waves. I did that by moving each layer at a different speed and slowly changing the values of each layer. It was cool. AI repurposed it for this page.</p>
+      <button id="closeInfo" type="button">Close</button>
+    </dialog>
+    <script>
+      const canvas = document.querySelector('#noise'), ctx = canvas.getContext('2d');
+      const layersInput = document.getElementById('layers');
+      const layerBiasInput = document.getElementById('layerBias');
+      const layerBiasValue = document.getElementById('layerBiasValue');
+      const lowColorInput = document.getElementById('lowColor');
+      const highColorInput = document.getElementById('highColor');
+      const gradientInput = document.getElementById('gradient');
+      const layerViews = document.getElementById('layerViews');
+      const noiseInfo = document.getElementById('noiseInfo');
+      let seed = Math.random()*10000;
+      function hash(x,y,layer){ const n=Math.sin(x*127.1+y*311.7+layer*74.7+seed)*43758.5453123; return n-Math.floor(n) }
+      const lerp=(a,b,t)=>a+(b-a)*t;
+      function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
+      function color(v){const low=rgb(lowColorInput.value),high=rgb(highColorInput.value);v=Math.max(0,Math.min(1,v));return low.map((n,i)=>Math.round(lerp(n,high[i],v)))}
+      function layerValue(u,v,layer){const cells=2**(layer+1),x=Math.min(cells-1,Math.floor(u*cells)),y=Math.min(cells-1,Math.floor(v*cells));return hash(x,y,layer)*2-1}
+      function gradientLayerValue(u,v,layer){const cells=2**(layer+1),x=u*cells,y=v*cells,x0=Math.floor(x),y0=Math.floor(y),fade=t=>t*t*(3-2*t),tx=fade(x-x0),ty=fade(y-y0),sample=(x,y)=>hash(x,y,layer)*2-1;return lerp(lerp(sample(x0,y0),sample(x0+1,y0),tx),lerp(sample(x0,y0+1),sample(x0+1,y0+1),tx),ty)}
+      function layerWeight(layer,layers){const bias=(+layerBiasInput.value-50)/50,middle=(layers-1)/2;return 2**(-bias*(layer-middle))}
+      function combinedValue(u,v,layers,gradient=false){let total=0,norm=0;for(let layer=0;layer<layers;layer++){const weight=layerWeight(layer,layers);total+=(gradient?gradientLayerValue(u,v,layer):layerValue(u,v,layer))*weight;norm+=weight}return total/norm}
+      function valueAt(u,v,activeLayers,oneLayer,gradient){return oneLayer===null?combinedValue(u,v,activeLayers,gradient):(gradient?gradientLayerValue(u,v,oneLayer):layerValue(u,v,oneLayer))}
+      function paintGradient(canvas,activeLayers,oneLayer){const w=canvas.width,h=canvas.height,c=canvas.getContext('2d'),values=new Float32Array(w*h),layers=oneLayer===null?activeLayers:1,firstLayer=oneLayer===null?0:oneLayer;let norm=0;for(let layer=0;layer<activeLayers;layer++)norm+=layerWeight(layer,activeLayers);for(let index=0;index<layers;index++){const layer=firstLayer+index,cells=2**(layer+1),vertices=new Float32Array((cells+1)**2),weight=oneLayer===null?layerWeight(layer,activeLayers)/norm:1;for(let y=0;y<=cells;y++)for(let x=0;x<=cells;x++)vertices[y*(cells+1)+x]=hash(x,y,layer)*2-1;for(let y=0;y<h;y++){const valueY=(y+.5)*cells/h,y0=Math.floor(valueY),ty=valueY-y0,fadeY=ty*ty*(3-2*ty);for(let x=0;x<w;x++){const valueX=(x+.5)*cells/w,x0=Math.floor(valueX),tx=valueX-x0,fadeX=tx*tx*(3-2*tx),top=lerp(vertices[y0*(cells+1)+x0],vertices[y0*(cells+1)+x0+1],fadeX),bottom=lerp(vertices[(y0+1)*(cells+1)+x0],vertices[(y0+1)*(cells+1)+x0+1],fadeX);values[y*w+x]+=lerp(top,bottom,fadeY)*weight}}}const image=c.createImageData(w,h),data=image.data,low=rgb(lowColorInput.value),high=rgb(highColorInput.value),red=high[0]-low[0],green=high[1]-low[1],blue=high[2]-low[2];for(let index=0;index<values.length;index++){const t=Math.max(0,Math.min(1,values[index]*.5+.5)),pixel=index*4;data[pixel]=Math.round(low[0]+red*t);data[pixel+1]=Math.round(low[1]+green*t);data[pixel+2]=Math.round(low[2]+blue*t);data[pixel+3]=255}c.putImageData(image,0,0)}
+      function paint(canvas, activeLayers, oneLayer){const w=canvas.width,h=canvas.height,gradient=gradientInput.checked,c=canvas.getContext('2d');if(gradient){paintGradient(canvas,activeLayers,oneLayer);return}const grid=2**(oneLayer===null?activeLayers:oneLayer+1),cellW=w/grid,cellH=h/grid;for(let y=0;y<grid;y++)for(let x=0;x<grid;x++){const rgb=color(valueAt((x+.5)/grid,(y+.5)/grid,activeLayers,oneLayer,false)*.5+.5);c.fillStyle=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;c.fillRect(x*cellW,y*cellH,Math.ceil(cellW),Math.ceil(cellH))}}
+      function makeLayerViews(layers){layerViews.replaceChildren();for(let layer=0;layer<layers;layer++){if(layer){const plus=document.createElement('span');plus.className='operator';plus.textContent='+';layerViews.append(plus)}const card=document.createElement('div');card.className='layer-card';const preview=document.createElement('canvas');preview.width=280;preview.height=164;const label=document.createElement('span');label.textContent=`Layer ${layer+1} · ${2**(layer+1)}×${2**(layer+1)} · ${layerWeight(layer,layers).toFixed(2)}×`;card.append(preview,label);layerViews.append(card);paint(preview,layers,layer)}const equals=document.createElement('span');equals.className='operator';equals.textContent='=';layerViews.append(equals);const result=document.createElement('div');result.className='layer-card combined';const preview=document.createElement('canvas');preview.width=280;preview.height=164;const label=document.createElement('span');label.textContent='Combined';result.append(preview,label);layerViews.append(result);paint(preview,layers,null)}
+      function updateBiasLabel(){const bias=+layerBiasInput.value;layerBiasValue.textContent=bias===50?'Even':bias<50?'Higher layers':'Lower layers'}
+      function draw(){ const rect=canvas.getBoundingClientRect(), dpr=devicePixelRatio||1, w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr); canvas.width=w;canvas.height=h;const layers=+layersInput.value; updateBiasLabel(); paint(canvas,layers,null); makeLayerViews(layers) }
+      layersInput.addEventListener('input',draw);
+      layerBiasInput.addEventListener('input',draw);
+      lowColorInput.addEventListener('input',draw);
+      highColorInput.addEventListener('input',draw);
+      gradientInput.addEventListener('change',draw);
+      document.querySelector('#seed').addEventListener('click',()=>{seed=Math.random()*10000;draw()});
+      document.getElementById('info').addEventListener('click',()=>noiseInfo.showModal());
+      document.getElementById('closeInfo').addEventListener('click',()=>noiseInfo.close());
+      window.addEventListener('resize',draw);draw();
+    </script>
+  </body>
+</html>

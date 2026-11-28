@@ -4,15 +4,31 @@
   <ul>
     <li{% if page.url == "/" %} class="active"{% endif %}><a href="/index.html">Home</a></li>
 {%- for item in site.data.navigation.toc %}
-    <li class='sub-menu'>
+{%- assign submenu_is_active = false -%}
+{%- for section in item.sections -%}
+{%- for entry in section.items -%}
+{%- if page.url == entry.url -%}
+{%- assign submenu_is_active = true -%}
+{%- endif -%}
+{%- endfor -%}
+{%- endfor -%}
+    <li class='sub-menu{% if item.archive %} archive-menu{% endif %}{% if submenu_is_active %} active{% endif %}'>
   	  <a href='#'><i class="fa fa-angle-right" aria-hidden="true"></i> {{ item.title }}</a>
-	    <ul>
-{%- for entry in item.subfolderitems -%}
-		    <li{% if page.url == entry.url %} class="active"{% endif %}><a href="{{ entry.url }}">{{ entry.page }}</a></li>
+	    <ul class="menu-panel">
+{%- for section in item.sections -%}
+        <li class="menu-section">
+          <span class="menu-section-title">{{ section.title }}</span>
+          <ul>
+{%- for entry in section.items -%}
+            <li{% if page.url == entry.url %} class="active"{% endif %}><a href="{{ entry.url }}">{{ entry.page }}</a></li>
+{% endfor -%}
+          </ul>
+        </li>
 {% endfor -%}
       </ul>
     </li>
 {%- endfor %}
   </ul>
 </nav>
+<div class="menu-backdrop" aria-hidden="true"></div>
 </div>
